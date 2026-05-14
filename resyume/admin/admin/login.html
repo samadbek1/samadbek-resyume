@@ -1,0 +1,55 @@
+<!-- Login formni shunday o'zgartiring: -->
+<form class="login-form" id="loginForm">
+    <div class="form-group">
+        <input type="text" id="username" placeholder="Foydalanuvchi nomi" required>
+    </div>
+    <div class="form-group">
+        <input type="password" id="password" placeholder="Parol" required>
+    </div>
+    <button type="submit" class="login-btn" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Kirish
+    </button>
+</form>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById('loginBtn');
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kirilmoqda...';
+    
+    try {
+        const success = await handleLogin(username, password);
+        
+        if (success) {
+            window.location.href = 'index.html';
+        } else {
+            showToast('Foydalanuvchi nomi yoki parol noto\'g\'ri!', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Kirish';
+        }
+    } catch (err) {
+        showToast('Ulanishda xato!', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Kirish';
+    }
+});
+
+// Toast function for login page
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed; top: 20px; right: 20px;
+        padding: 15px 25px; background: ${type === 'error' ? '#f44336' : '#4caf50'};
+        color: white; border-radius: 10px; z-index: 9999;
+        animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+    `;
+    toast.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i> ${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
